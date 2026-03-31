@@ -25,6 +25,7 @@ export default function BiosketchGenerator({ onBack }) {
   })
   const [generating, setGenerating] = useState(false)
   const [biosketch, setBiosketch] = useState('')
+  const [copied, setCopied] = useState(false)
 
   function updateField(field, value) {
     setFormData({ ...formData, [field]: value })
@@ -90,7 +91,8 @@ Keep within 5-page limit.`
 
   function copyBiosketch() {
     navigator.clipboard.writeText(biosketch)
-    alert('Biosketch copied to clipboard')
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   function downloadBiosketch() {
@@ -251,7 +253,7 @@ Keep within 5-page limit.`
         <div>
           <div style={{ display: 'flex', gap: 8, marginBottom: '1rem' }}>
             <button onClick={() => setBiosketch('')} style={backBtn}>← Edit Form</button>
-            <button onClick={copyBiosketch} style={actionBtn}>Copy to Clipboard</button>
+            <button onClick={copyBiosketch} style={actionBtn}>{copied ? 'Copied' : 'Copy'}</button>
             <button onClick={downloadBiosketch} style={actionBtn}>Download .txt</button>
           </div>
 
@@ -301,7 +303,7 @@ const btnStyle = {
   border: 'none',
   borderRadius: 8,
   cursor: 'pointer',
-  background: '#111',
+  background: '#0e7490',
   color: '#fff'
 }
 

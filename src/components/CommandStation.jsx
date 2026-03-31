@@ -68,7 +68,7 @@ export default function CommandStation({ onBack }) {
         <button onClick={onBack} style={backBtn}>← Back</button>
         <h1 style={{ fontSize: 22, fontWeight: 500 }}>Command Station</h1>
         <button onClick={loadAllData} style={{ ...backBtn, marginLeft: 'auto' }}>
-          🔄 Refresh
+          Refresh
         </button>
       </div>
 
@@ -89,11 +89,11 @@ export default function CommandStation({ onBack }) {
               fontSize: 13,
               fontWeight: 500,
               border: 'none',
-              borderBottom: activeTab === tab.id ? '2px solid #111' : '2px solid transparent',
+              borderBottom: activeTab === tab.id ? '2px solid #0e7490' : '2px solid transparent',
               background: 'transparent',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              color: activeTab === tab.id ? '#111' : '#666'
+              color: activeTab === tab.id ? '#0e7490' : '#666'
             }}
           >
             {tab.label}

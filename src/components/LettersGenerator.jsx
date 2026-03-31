@@ -149,9 +149,10 @@ const LETTER_TYPES = [
   },
 ]
 
-const card = { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, padding: '16px 20px', cursor: 'pointer', transition: 'all 0.15s' }
-const activeCard = { ...card, border: '2px solid #2563eb', background: '#eff6ff' }
-const btn = (color = '#2563eb') => ({ background: color, color: '#fff', border: 'none', borderRadius: 6, padding: '8px 18px', cursor: 'pointer', fontSize: 14, fontWeight: 600 })
+const TEAL = '#0e7490'
+const card = { background: '#fff', border: '0.5px solid #e2e8f0', borderRadius: 10, padding: '16px 20px', cursor: 'pointer', transition: 'all 0.15s' }
+const activeCard = { ...card, border: `2px solid ${TEAL}`, background: '#f0f9ff' }
+const btn = (color = TEAL) => ({ background: color, color: '#fff', border: 'none', borderRadius: 6, padding: '8px 18px', cursor: 'pointer', fontSize: 14, fontWeight: 500 })
 const inp = { border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 12px', fontSize: 14, width: '100%', boxSizing: 'border-box' }
 const label = { fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 4, display: 'block' }
 
@@ -242,8 +243,7 @@ export default function LettersGenerator({ projects = [] }) {
               style={selectedType?.id === lt.id ? activeCard : card}
               onClick={() => selectType(lt)}
             >
-              <div style={{ fontSize: 22, marginBottom: 6 }}>{lt.icon}</div>
-              <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{lt.name}</div>
+              <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4, color: selectedType?.id === lt.id ? TEAL : '#111' }}>{lt.name}</div>
               <div style={{ fontSize: 12, color: '#6b7280' }}>{lt.description}</div>
             </div>
           ))}
@@ -255,8 +255,8 @@ export default function LettersGenerator({ projects = [] }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
           {/* Form */}
           <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 10, padding: '20px 24px' }}>
-            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>
-              {selectedType.icon} {selectedType.name}
+            <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 16, color: '#111' }}>
+              {selectedType.name}
             </div>
 
             {selectedType.fields.map(f => (
@@ -274,7 +274,7 @@ export default function LettersGenerator({ projects = [] }) {
             ))}
 
             {project && (
-              <div style={{ marginBottom: 16, padding: '10px 14px', background: '#eff6ff', borderRadius: 6, fontSize: 12, color: '#1d4ed8' }}>
+              <div style={{ marginBottom: 16, padding: '10px 14px', background: '#f0f9ff', borderRadius: 6, fontSize: 12, color: '#0e7490' }}>
                 Using: <strong>{project.title || 'Untitled'}</strong> · {project.mechanism} · {project.pi_name || 'PI not set'}
               </div>
             )}
@@ -282,11 +282,11 @@ export default function LettersGenerator({ projects = [] }) {
             {error && <div style={{ color: '#dc2626', fontSize: 13, marginBottom: 12 }}>{error}</div>}
 
             <button
-              style={btn(loading ? '#9ca3af' : '#2563eb')}
+              style={btn(loading ? '#9ca3af' : TEAL)}
               onClick={handleGenerate}
               disabled={loading}
             >
-              {loading ? 'Generating...' : '✨ Generate Letter'}
+              {loading ? 'Generating...' : 'Generate Letter'}
             </button>
           </div>
 
@@ -297,10 +297,10 @@ export default function LettersGenerator({ projects = [] }) {
               {result && (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button onClick={handleCopy} style={{ ...btn('#059669'), fontSize: 12, padding: '5px 12px' }}>
-                    {copied ? '✓ Copied' : '📋 Copy'}
+                    {copied ? 'Copied' : 'Copy'}
                   </button>
-                  <button onClick={handleDownload} style={{ ...btn('#6d28d9'), fontSize: 12, padding: '5px 12px' }}>
-                    ⬇ Download
+                  <button onClick={handleDownload} style={{ ...btn(TEAL), fontSize: 12, padding: '5px 12px' }}>
+                    Download
                   </button>
                 </div>
               )}

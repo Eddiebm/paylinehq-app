@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useApi } from '../hooks/useApi'
 import mammoth from 'mammoth'
 
@@ -9,6 +9,8 @@ export default function Scorer({ onBack }) {
   const [extractedText, setExtractedText] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
+  const [uploadHover, setUploadHover] = useState(false)
+  const fileInputRef = useRef(null)
 
   async function extractText(file) {
     if (file.type === 'application/pdf') {
@@ -284,7 +286,7 @@ ${text.slice(0, 25000)}`
           onClick={() => { setMode('research'); setFile(null); setResult(null); setExtractedText('') }}
           style={{
             ...modeBtnStyle,
-            background: mode === 'research' ? '#111' : '#fff',
+            background: mode === 'research' ? '#0e7490' : '#fff',
             color: mode === 'research' ? '#fff' : '#111',
           }}
         >
@@ -294,7 +296,7 @@ ${text.slice(0, 25000)}`
           onClick={() => { setMode('commercial'); setFile(null); setResult(null); setExtractedText('') }}
           style={{
             ...modeBtnStyle,
-            background: mode === 'commercial' ? '#111' : '#fff',
+            background: mode === 'commercial' ? '#0e7490' : '#fff',
             color: mode === 'commercial' ? '#fff' : '#111',
           }}
         >
@@ -307,15 +309,49 @@ ${text.slice(0, 25000)}`
         <label style={labelStyle}>
           Upload {mode === 'research' ? 'Research Strategy' : 'Commercialization Plan'} (PDF or DOCX)
         </label>
-        <input
-          type="file"
-          accept=".pdf,.docx"
-          onChange={handleFileChange}
-          style={fileInputStyle}
-        />
+        <div
+          onClick={() => fileInputRef.current?.click()}
+          onMouseEnter={() => setUploadHover(true)}
+          onMouseLeave={() => setUploadHover(false)}
+          style={{
+            border: `2px dashed ${uploadHover ? '#0e7490' : '#cbd5e1'}`,
+            borderRadius: 10,
+            padding: '2rem',
+            textAlign: 'center',
+            cursor: 'pointer',
+            background: '#f8fafc',
+            transition: 'border-color 0.2s',
+          }}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#94a3b8"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ display: 'block', margin: '0 auto 8px' }}
+          >
+            <path d="M12 16V4m0 0L8 8m4-4 4 4" />
+            <path d="M4 20h16" />
+          </svg>
+          <span style={{ fontSize: 13, color: '#64748b' }}>
+            Click to upload PDF or DOCX
+          </span>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.docx"
+            onChange={handleFileChange}
+            style={{ display: 'none' }}
+          />
+        </div>
         {file && (
           <div style={{ fontSize: 13, color: '#666', marginTop: 8 }}>
-            ✓ {file.name} ({Math.round(file.size / 1024)} KB)
+            {file.name} ({Math.round(file.size / 1024)} KB)
             {extractedText && ` — ${extractedText.split(/\s+/).length.toLocaleString()} words extracted`}
           </div>
         )}
@@ -359,7 +395,7 @@ ${text.slice(0, 25000)}`
             <h3 style={{ fontSize: 15, fontWeight: 500, marginBottom: '1rem' }}>Criterion Scores</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {Object.entries(result.sections).map(([criterion, data]) => (
-                <div key={criterion} style={criterionCardStyle}>
+                <div key={criterion} style={{ ...criterionCardStyle, borderLeft: `3px solid ${getScoreColor(data.score)}` }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                     <div style={{ fontSize: 14, fontWeight: 500 }}>{criterion}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -444,7 +480,7 @@ ${text.slice(0, 25000)}`
 const backBtnStyle = {
   padding: '6px 12px',
   fontSize: 13,
-  border: '0.5px solid #e5e5e5',
+  border: '0.5px solid #e2e8f0',
   borderRadius: 6,
   cursor: 'pointer',
   background: '#fff',
@@ -486,7 +522,7 @@ const btnStyle = {
   border: 'none',
   borderRadius: 8,
   cursor: 'pointer',
-  background: '#111',
+  background: '#0e7490',
   color: '#fff',
 }
 
@@ -495,4 +531,5 @@ const criterionCardStyle = {
   border: '0.5px solid #e5e5e5',
   borderRadius: 8,
   background: '#fff',
+  borderLeft: '3px solid transparent',
 }

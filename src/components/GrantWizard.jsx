@@ -237,8 +237,9 @@ export default function GrantWizard({ onComplete, onCancel }) {
                     onClick={() => setExtracted({ ...extracted, mechanism: key })}
                     style={{
                       ...mechBtn,
-                      background: extracted.mechanism === key ? '#111' : '#fff',
-                      color: extracted.mechanism === key ? '#fff' : '#111'
+                      background: extracted.mechanism === key ? '#0e7490' : '#fff',
+                      color: extracted.mechanism === key ? '#fff' : '#374151',
+                      borderColor: extracted.mechanism === key ? '#0e7490' : '#cbd5e1'
                     }}
                   >
                     {MECHANISMS[key].label}
@@ -352,7 +353,7 @@ export default function GrantWizard({ onComplete, onCancel }) {
               <div style={{
                 width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%`,
                 height: '100%',
-                background: '#111',
+                background: '#0e7490',
                 transition: 'width 0.3s'
               }} />
             </div>
@@ -385,7 +386,7 @@ export default function GrantWizard({ onComplete, onCancel }) {
                         )}
                       </div>
                       <div style={{ fontSize: 12, color: '#999', marginBottom: 4 }}>
-                        {countWords(text)} words · ~{wordsToPages(countWords(text)).toFixed(1)} pages
+                        {countWords(text)} words · ~{estimatePages(countWords(text)).toFixed(1)} pages
                       </div>
                     </div>
                   )
@@ -425,7 +426,7 @@ const btnStyle = {
   border: 'none',
   borderRadius: 8,
   cursor: 'pointer',
-  background: '#111',
+  background: '#0e7490',
   color: '#fff',
   flex: 1
 }
