@@ -37,10 +37,7 @@ export default function Settings({ onBack }) {
   useEffect(() => {
     async function load() {
       try {
-        const [meData, usageData] = await Promise.all([
-          api.request ? undefined : null,
-          api.getUsage().catch(() => null),
-        ])
+        const usageData = await api.getUsage().catch(() => null)
         setUsage(usageData)
       } catch {}
 
@@ -128,10 +125,10 @@ export default function Settings({ onBack }) {
                   href="mailto:eddieb@coareholdings.com?subject=FrankGrant%20Upgrade"
                   style={{ padding: '7px 16px', background: TEAL, color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}
                 >
-                  Upgrade →
+                  Upgrade
                 </a>
               ) : (
-                <span style={{ fontSize: 12, color: '#059669', fontWeight: 500 }}>✓ Active</span>
+                <span style={{ fontSize: 12, color: '#059669', fontWeight: 500 }}>Active</span>
               )}
             </div>
 
@@ -148,10 +145,10 @@ export default function Settings({ onBack }) {
                   <div style={{ width: `${pct}%`, height: '100%', background: barColor, borderRadius: 4, transition: 'width 0.3s' }} />
                 </div>
                 {pct >= 100 && (
-                  <div style={{ fontSize: 12, color: '#dc2626', marginBottom: 8 }}>⚠️ Monthly budget reached. AI generation is paused until next month.</div>
+                  <div style={{ fontSize: 12, color: '#dc2626', marginBottom: 8 }}>Monthly budget reached. AI generation is paused until next month.</div>
                 )}
                 {pct > 80 && pct < 100 && (
-                  <div style={{ fontSize: 12, color: '#f59e0b', marginBottom: 8 }}>⚠️ {pct.toFixed(0)}% of monthly budget used.</div>
+                  <div style={{ fontSize: 12, color: '#f59e0b', marginBottom: 8 }}>{pct.toFixed(0)}% of monthly budget used.</div>
                 )}
               </>
             )}
@@ -174,7 +171,7 @@ export default function Settings({ onBack }) {
             )}
 
             {tier === 'unlimited' && (
-              <div style={{ fontSize: 13, color: '#059669', fontWeight: 500 }}>✓ Unlimited AI usage — no monthly cap</div>
+              <div style={{ fontSize: 13, color: '#059669', fontWeight: 500 }}>Unlimited AI usage — no monthly cap</div>
             )}
           </div>
         )}
@@ -187,7 +184,7 @@ export default function Settings({ onBack }) {
             <div style={{ fontSize: 14, fontWeight: 500, color: '#111', marginBottom: 2 }}>AI Voice Assistant</div>
             <div style={{ fontSize: 12, color: '#6b7280' }}>
               {me?.voice_enabled
-                ? 'Enabled — use the 🎤 button inside any grant'
+                ? 'Enabled — use the mic button inside any grant'
                 : 'Talk to your grant with voice commands'}
             </div>
           </div>
@@ -208,7 +205,7 @@ export default function Settings({ onBack }) {
       <Section title="Send Feedback">
         <div style={{ padding: '1rem' }}>
           {feedbackSent ? (
-            <div style={{ fontSize: 14, color: '#059669', fontWeight: 500 }}>✓ Thanks — we read every message.</div>
+            <div style={{ fontSize: 14, color: '#059669', fontWeight: 500 }}>Thanks — we read every message.</div>
           ) : (
             <>
               <textarea
