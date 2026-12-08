@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useToast } from '../hooks/useToast'
 import { Document, Paragraph, TextRun, Packer } from 'docx'
 
 const TEAL = '#0e7490'
@@ -48,6 +49,7 @@ function PreparedItem({ item }) {
 }
 
 export default function ChecklistModal({ checklist, onClose, onEmail, projectId }) {
+  const { toast } = useToast()
   const [checks, setChecks] = useState({})
   const [emailing, setEmailing] = useState(false)
   const [emailMsg, setEmailMsg] = useState(null)
@@ -121,7 +123,7 @@ export default function ChecklistModal({ checklist, onClose, onEmail, projectId 
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
-      alert('Download failed: ' + e.message)
+      toast.error('Download failed: ' + e.message)
     }
     setDownloading(false)
   }

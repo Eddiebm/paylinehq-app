@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 import { EXTRACT_STUDY_SYSTEM, PROFESSOR_SYSTEM, professorWritePrompt } from '../lib/personas'
 import { MECHANISMS, SECTIONS } from '../lib/nih'
 import { countWords, estimatePages, createSectionSummary } from '../lib/compression'
@@ -9,6 +10,7 @@ const SONNET = 'claude-sonnet-4-20250514'
 
 export default function GrantWizard({ onComplete, onCancel }) {
   const api = useApi()
+  const { toast } = useToast()
   const [step, setStep] = useState('describe') // 'describe', 'review', 'generating'
   const [description, setDescription] = useState('')
   const [extracting, setExtracting] = useState(false)
@@ -39,7 +41,7 @@ export default function GrantWizard({ onComplete, onCancel }) {
       setExtracted(data)
       setStep('review')
     } catch (e) {
-      alert('Failed to extract study information: ' + e.message)
+      toast.error('Failed to extract study information: ' + e.message)
     }
     setExtracting(false)
   }
@@ -128,7 +130,7 @@ export default function GrantWizard({ onComplete, onCancel }) {
           }
         }
       } catch (e) {
-        alert(`Failed to generate ${sec.label}: ` + e.message)
+        toast.error(`Failed to generate ${sec.label}: ` + e.message)
       }
     }
 

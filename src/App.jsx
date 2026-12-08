@@ -17,6 +17,7 @@ import IntakePage from './components/IntakePage'
 import TermsPage from './components/TermsPage'
 import PrivacyPage from './components/PrivacyPage'
 import { useApi } from './hooks/useApi'
+import { ToastProvider } from './hooks/useToast'
 
 const API_BASE = import.meta.env.VITE_WORKER_URL || '/api'
 
@@ -216,6 +217,7 @@ export default function App() {
   }
 
   return (
+    <ToastProvider>
     <ErrorBoundary>
       {anthropicDegraded && !bannerDismissed && (
         <AnthropicStatusBanner onDismiss={() => { setBannerDismissed(true); setBannerDismissedAt(Date.now()) }} />
@@ -289,5 +291,6 @@ export default function App() {
         </div>
       </SignedIn>
     </ErrorBoundary>
+    </ToastProvider>
   )
 }

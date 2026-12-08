@@ -1,9 +1,11 @@
 import { useState, useRef } from 'react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 import mammoth from 'mammoth'
 
 export default function Scorer({ onBack }) {
   const api = useApi()
+  const { toast } = useToast()
   const [mode, setMode] = useState('research') // 'research' or 'commercial'
   const [file, setFile] = useState(null)
   const [extractedText, setExtractedText] = useState('')
@@ -75,7 +77,7 @@ export default function Scorer({ onBack }) {
       const text = await extractText(selectedFile)
       setExtractedText(text)
     } catch (err) {
-      alert('Error extracting text: ' + err.message)
+      toast.error('Error extracting text: ' + err.message)
       setFile(null)
     }
   }
@@ -105,7 +107,7 @@ export default function Scorer({ onBack }) {
       const parsed = parseReview(reviewText)
       setResult(parsed)
     } catch (err) {
-      alert('Error scoring document: ' + err.message)
+      toast.error('Error scoring document: ' + err.message)
     } finally {
       setLoading(false)
     }

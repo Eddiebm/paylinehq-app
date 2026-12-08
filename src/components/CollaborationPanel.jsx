@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 import { useUser } from '@clerk/clerk-react'
 
 const ROLES = ['reviewer', 'co_writer', 'admin']
@@ -8,6 +9,7 @@ const ROLE_COLORS = { reviewer: '#6b7280', co_writer: '#3b82f6', admin: '#8b5cf6
 
 export default function CollaborationPanel({ projectId, projectOwnerId, onClose }) {
   const api = useApi()
+  const { toast } = useToast()
   const { user } = useUser()
   const [tab, setTab] = useState('team')
   const [collaborators, setCollaborators] = useState([])
@@ -118,7 +120,7 @@ export default function CollaborationPanel({ projectId, projectOwnerId, onClose 
     setLoading(true)
     try {
       await api.restoreVersion(projectId, versionNumber)
-      alert('Restored. Reload the editor to see changes.')
+      toast.success('Restored. Reload the editor to see changes.')
     } catch (e) { setError(e.message) }
     finally { setLoading(false) }
   }

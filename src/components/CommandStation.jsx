@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 
 export default function CommandStation({ onBack }) {
   const api = useApi()
+  const { toast } = useToast()
   const [activeTab, setActiveTab] = useState('overview')
   const [data, setData] = useState({})
   const [loading, setLoading] = useState(true)
@@ -43,7 +45,7 @@ export default function CommandStation({ onBack }) {
 
       setData({ health, users, revenue, aiCosts, grants, product, security, feedback })
     } catch (e) {
-      alert('Failed to load command station data: ' + e.message)
+      toast.error('Failed to load command station data: ' + e.message)
     }
     setLoading(false)
   }
@@ -254,6 +256,7 @@ function HealthPanel({ data }) {
 // ── USERS PANEL ─────────────────────────────────────────────────────────────
 
 function UsersPanel({ data, api, onRefresh }) {
+  const { toast } = useToast()
   const [filter, setFilter] = useState('all')
   const [selectedUser, setSelectedUser] = useState(null)
 
@@ -280,7 +283,7 @@ function UsersPanel({ data, api, onRefresh }) {
       onRefresh()
       setSelectedUser(null)
     } catch (e) {
-      alert('Failed to update user: ' + e.message)
+      toast.error('Failed to update user: ' + e.message)
     }
   }
 
@@ -295,10 +298,10 @@ function UsersPanel({ data, api, onRefresh }) {
         },
         body: JSON.stringify({})
       })
-      alert('Submission package credit granted successfully.')
+      toast.success('Submission package credit granted successfully.')
       onRefresh()
     } catch (e) {
-      alert('Failed to grant package: ' + e.message)
+      toast.error('Failed to grant package: ' + e.message)
     }
   }
 
@@ -315,7 +318,7 @@ function UsersPanel({ data, api, onRefresh }) {
       onRefresh()
       setSelectedUser(prev => prev ? { ...prev, voice_enabled: enabled ? 1 : 0 } : prev)
     } catch (e) {
-      alert('Failed to update voice setting: ' + e.message)
+      toast.error('Failed to update voice setting: ' + e.message)
     }
   }
 
@@ -786,6 +789,7 @@ function SecurityPanel({ data }) {
 // ── FEEDBACK PANEL ──────────────────────────────────────────────────────────
 
 function FeedbackPanel({ data, api, onRefresh }) {
+  const { toast } = useToast()
   const [selectedFeedback, setSelectedFeedback] = useState(null)
 
   if (!data) return null
@@ -803,7 +807,7 @@ function FeedbackPanel({ data, api, onRefresh }) {
       onRefresh()
       setSelectedFeedback(null)
     } catch (e) {
-      alert('Failed to update feedback: ' + e.message)
+      toast.error('Failed to update feedback: ' + e.message)
     }
   }
 
@@ -900,6 +904,7 @@ function FeedbackPanel({ data, api, onRefresh }) {
 
 // ── CLIENTS PANEL (v6.0.0) ───────────────────────────────────────────────────
 function ClientsPanel({ api }) {
+  const { toast } = useToast()
   const [clients, setClients] = useState([])
   const [loading, setLoading] = useState(true)
   const [fundedModal, setFundedModal] = useState(null)
@@ -915,7 +920,7 @@ function ClientsPanel({ api }) {
       })
       const data = await res.json()
       setClients(data.clients || [])
-    } catch (e) { alert('Failed to load clients: ' + e.message) }
+    } catch (e) { toast.error('Failed to load clients: ' + e.message) }
     setLoading(false)
   }
 

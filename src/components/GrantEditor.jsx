@@ -20,12 +20,14 @@ import {
 } from '../lib/nih.js'
 import { countWords, estimatePages } from '../lib/compression.js'
 import { PROFESSOR_SYSTEM, professorWritePrompt, polishPrompt } from '../lib/personas.js'
+import { useToast } from '../hooks/useToast'
 
 const HAIKU = 'claude-haiku-4-5-20251001'
 const SONNET = 'claude-sonnet-4-20250514'
 
 export default function GrantEditor({ project, onSave, onBack }) {
   const api = useApi()
+  const { toast } = useToast()
 
   const [title, setTitle] = useState(project.title || '')
   const [mech, setMech] = useState(project.mechanism || 'STTR-I')
@@ -389,7 +391,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       startCompliancePolling(secId)
     } catch (e) {
       if (!handleAIUnavailable(e, secId)) {
-        alert('Generation failed: ' + e.message)
+        toast.error('Generation failed: ' + e.message)
       }
     }
     setGenerating(g => ({ ...g, [secId]: false }))
@@ -430,7 +432,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
         await save(sections, scores, foaRules, fastTrackPhase1Sections, updated, goNoGoMilestone)
       }
     } catch (e) {
-      alert('Generation failed: ' + e.message)
+      toast.error('Generation failed: ' + e.message)
     }
     setGenerating(g => ({ ...g, [secId]: false }))
   }
@@ -578,7 +580,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setReferenceGrants(newRefs)
       setAddedGrants(a => ({ ...a, [index]: true }))
     } catch (e) {
-      alert('Could not analyze grant: ' + e.message)
+      toast.error('Could not analyze grant: ' + e.message)
     }
     setAnalyzingGrant(a => ({ ...a, [index]: false }))
   }
@@ -622,7 +624,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
-      alert('Export failed: ' + e.message)
+      toast.error('Export failed: ' + e.message)
     }
     setExportingDocx(false)
   }
@@ -640,7 +642,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
-      alert('Package export failed: ' + e.message)
+      toast.error('Package export failed: ' + e.message)
     }
     setExportingPackage(false)
   }
@@ -744,13 +746,13 @@ export default function GrantEditor({ project, onSave, onBack }) {
 
   async function handleCreateShare() {
     setShareLoading(true)
-    try { setShareInfo(await api.createShare(project.id, 30)) } catch (e) { alert('Failed to create share link: ' + e.message) }
+    try { setShareInfo(await api.createShare(project.id, 30)) } catch (e) { toast.error('Failed to create share link: ' + e.message) }
     setShareLoading(false)
   }
 
   async function handleRevokeShare() {
     setShareLoading(true)
-    try { await api.deleteShare(project.id); setShareInfo({ enabled: false }) } catch (e) { alert('Failed to revoke: ' + e.message) }
+    try { await api.deleteShare(project.id); setShareInfo({ enabled: false }) } catch (e) { toast.error('Failed to revoke: ' + e.message) }
     setShareLoading(false)
   }
 
@@ -763,7 +765,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setAimsOptData(result)
       setAimsOptModal('results')
     } catch (e) {
-      alert('Optimization failed: ' + e.message)
+      toast.error('Optimization failed: ' + e.message)
       setAimsOptModal(null)
     }
     setAimsOptLoading(false)
@@ -776,7 +778,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setAimsAltData(alts)
       setAimsOptModal('alternatives')
     } catch (e) {
-      alert('Failed to generate alternatives: ' + e.message)
+      toast.error('Failed to generate alternatives: ' + e.message)
     }
     setAimsAltLoading(false)
   }
@@ -807,7 +809,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
     } catch (e) {
       clearTimeout(t1); clearTimeout(t2); clearTimeout(t3)
       setStudySectionModal(null)
-      alert('Study section simulation failed: ' + e.message)
+      toast.error('Study section simulation failed: ' + e.message)
     }
   }
 
@@ -824,7 +826,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setPdReviewModal('results')
     } catch (e) {
       setPdReviewModal(null)
-      alert('PD Review failed: ' + e.message)
+      toast.error('PD Review failed: ' + e.message)
     }
   }
 
@@ -841,7 +843,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setCouncilModal('results')
     } catch (e) {
       setCouncilModal(null)
-      alert('Advisory Council review failed: ' + e.message)
+      toast.error('Advisory Council review failed: ' + e.message)
     }
   }
 
@@ -855,7 +857,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       const result = await api.polishSection(project.id, secId, text, sec?.label || secId)
       setPolishModal({ secId, original: text, polished: result.polished })
     } catch (e) {
-      alert('Polish failed: ' + e.message)
+      toast.error('Polish failed: ' + e.message)
     }
     setPolishing(p => ({ ...p, [secId]: false }))
   }
@@ -880,7 +882,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setCommercialReviewModal('results')
     } catch (e) {
       setCommercialReviewModal(null)
-      alert('Commercial review failed: ' + e.message)
+      toast.error('Commercial review failed: ' + e.message)
     }
   }
 
@@ -932,7 +934,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       if (e.message === 'submission_package_required') {
         setShowPackageModal(true)
       } else {
-        alert('Rewrite failed: ' + e.message)
+        toast.error('Rewrite failed: ' + e.message)
       }
     }
     setRewriteProgress(null)
@@ -945,7 +947,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       const result = await api.verifyReferences(project.id, sectionId, content)
       setRefCheckResults(prev => ({ ...prev, [sectionId]: result }))
     } catch (e) {
-      alert('Reference check failed: ' + e.message)
+      toast.error('Reference check failed: ' + e.message)
     }
   }
 
@@ -973,7 +975,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setChartData(data)
       setShowCharts(true)
     } catch (e) {
-      alert('Chart generation failed: ' + e.message)
+      toast.error('Chart generation failed: ' + e.message)
     }
     setGeneratingCharts(false)
   }
@@ -984,19 +986,19 @@ export default function GrantEditor({ project, onSave, onBack }) {
     try {
       await api.importReviewerComments(project.id, resubComments)
     } catch (e) {
-      alert('Import failed: ' + e.message)
+      toast.error('Import failed: ' + e.message)
     }
   }
 
   async function handleAnalyzeResubmission() {
-    if (!resubComments.trim()) { alert('Paste reviewer comments first'); return }
+    if (!resubComments.trim()) { toast.info('Paste reviewer comments first'); return }
     await handleImportReviewerComments()
     setResubAnalyzing(true)
     try {
       const result = await api.analyzeResubmission(project.id)
       setResubAnalysis(result)
     } catch (e) {
-      alert('Analysis failed: ' + e.message)
+      toast.error('Analysis failed: ' + e.message)
     }
     setResubAnalyzing(false)
   }
@@ -1008,7 +1010,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       const updated = updateSection('intro', result.introduction)
       await save(updated, scores)
     } catch (e) {
-      alert('Introduction generation failed: ' + e.message)
+      toast.error('Introduction generation failed: ' + e.message)
     }
     setResubGeneratingIntro(false)
   }
@@ -1023,7 +1025,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       const updated = updateSection(secId, result.revised_section)
       await save(updated, scores)
     } catch (e) {
-      alert('Revision failed: ' + e.message)
+      toast.error('Revision failed: ' + e.message)
     }
     setResubRevising(r => ({ ...r, [secId]: false }))
   }
@@ -1061,7 +1063,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
       setActiveTab('writer')
       setActiveSec(uploadTargetSec)
     } catch (err) {
-      alert('Could not read file: ' + err.message)
+      toast.error('Could not read file: ' + err.message)
     }
     setImportingFile(false)
     e.target.value = ''
@@ -1258,7 +1260,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
                 const cl = await api.getSubmissionChecklist(project.id)
                 setChecklistData(cl)
                 setShowChecklist(true)
-              } catch (e) { alert('Failed to load checklist: ' + e.message) }
+              } catch (e) { toast.error('Failed to load checklist: ' + e.message) }
               setChecklistLoading(false)
             }},
           ].map((item, i) => (
@@ -1749,7 +1751,7 @@ export default function GrantEditor({ project, onSave, onBack }) {
               </button>
               <button
                 style={{ ...ghostBtn, opacity: project.quality_certified ? 1 : 0.5, cursor: project.quality_certified ? 'pointer' : 'not-allowed' }}
-                onClick={project.quality_certified ? handleExportPackage : () => alert('Run Quality Review first to enable NIH Submission Package export.')}
+                onClick={project.quality_certified ? handleExportPackage : () => toast.info('Run Quality Review first to enable NIH Submission Package export.')}
                 disabled={exportingPackage}
                 title={project.quality_certified ? 'Download NIH submission package' : 'Run Quality Review first — certification required before delivery'}
               >

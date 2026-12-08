@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 
 export default function FeedbackButton() {
   const api = useApi()
+  const { toast } = useToast()
   const [isOpen, setIsOpen] = useState(false)
   const [feedbackType, setFeedbackType] = useState('general')
   const [message, setMessage] = useState('')
@@ -26,11 +28,11 @@ export default function FeedbackButton() {
         })
       })
 
-      alert('Thank you for your feedback!')
+      toast.success('Thank you for your feedback!')
       setMessage('')
       setIsOpen(false)
     } catch (e) {
-      alert('Failed to submit feedback: ' + e.message)
+      toast.error('Failed to submit feedback: ' + e.message)
     }
     setSubmitting(false)
   }

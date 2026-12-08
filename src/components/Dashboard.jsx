@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useUser } from '@clerk/clerk-react'
 import { useAuth } from '@clerk/clerk-react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 import UsageMeter from './UsageMeter'
 
 const API_BASE = import.meta.env.VITE_WORKER_URL || '/api'
@@ -55,6 +56,7 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
   const { user } = useUser()
   const { getToken } = useAuth()
   const api = useApi()
+  const { toast } = useToast()
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
@@ -117,7 +119,7 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
       const full = await api.getProject(proj.id)
       setProjects(prev => [{ ...proj, status: 'draft', priority: 'medium', completion_pct: 0 }, ...prev])
       if (onOpenProject) onOpenProject(full)
-    } catch (e) { alert('Error creating project: ' + e.message) }
+    } catch (e) { toast.error('Error creating project: ' + e.message) }
     setCreating(false)
   }
 
@@ -125,7 +127,7 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
     try {
       const proj = await api.getProject(id)
       if (onOpenProject) onOpenProject(proj)
-    } catch (e) { alert('Error loading project: ' + e.message) }
+    } catch (e) { toast.error('Error loading project: ' + e.message) }
   }
 
   async function deleteProject(id) {
@@ -140,7 +142,7 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
       await api.patchProjectStatus(statusModal.projectId, statusForm)
       setProjects(prev => prev.map(p => p.id === statusModal.projectId ? { ...p, ...statusForm } : p))
       setStatusModal(null)
-    } catch (e) { alert('Failed to update: ' + e.message) }
+    } catch (e) { toast.error('Failed to update: ' + e.message) }
   }
 
   function openStatusModal(project) {
@@ -240,71 +242,14 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
 
       ) : (
         /* ── My Grants (projects view) ────────────────────────────────────────── */
-        <div style={{ padding: '1.5rem' }}>
+        <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: 0 }}>
           <UsageMeter />
-
-          {/* NPS Widget */}
-          {npsVisible && !npsSubmitted && (
-            <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, padding: '16px 20px', marginBottom: 20, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-              <div style={{ fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12 }}>How likely are you to recommend FrankGrant to a colleague?</div>
-              <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
-                {[0,1,2,3,4,5,6,7,8,9,10].map(n => {
-                  const bg = n <= 6 ? (npsScore === n ? '#dc2626' : '#fee2e2') : n <= 8 ? (npsScore === n ? '#d97706' : '#fef3c7') : (npsScore === n ? '#15803d' : '#dcfce7')
-                  const color = n <= 6 ? '#dc2626' : n <= 8 ? '#d97706' : '#15803d'
-                  return (
-                    <button key={n} onClick={() => setNpsScore(n)} style={{ width: 36, height: 36, borderRadius: 6, border: `2px solid ${npsScore === n ? color : 'transparent'}`, background: bg, color, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
-                      {n}
-                    </button>
-                  )
-                })}
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#9ca3af', marginBottom: 12 }}>
-                <span>Not likely</span><span>Extremely likely</span>
-              </div>
-              {npsScore !== null && (
-                <div style={{ marginBottom: 12 }}>
-                  <input
-                    placeholder="What's the main reason for your score? (optional)"
-                    value={npsComment}
-                    onChange={e => setNpsComment(e.target.value)}
-                    style={{ width: '100%', padding: '8px 10px', border: '1px solid #d1d5db', borderRadius: 6, fontSize: 13, boxSizing: 'border-box' }}
-                  />
-                </div>
-              )}
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  onClick={async () => {
-                    if (npsScore !== null) {
-                      const token = await getToken().catch(() => null)
-                      if (token) {
-                        await fetch(`${API_BASE}/feedback`, {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                          body: JSON.stringify({ type: 'nps', nps_score: npsScore, message: npsComment, nps_week: new Date().toISOString().slice(0, 10) })
-                        }).catch(() => {})
-                      }
-                    }
-                    localStorage.setItem('fg_last_nps_shown', Date.now().toString())
-                    setNpsSubmitted(true)
-                    setTimeout(() => setNpsVisible(false), 2000)
-                  }}
-                  disabled={npsScore === null}
-                  style={{ padding: '8px 16px', background: npsScore === null ? '#e5e7eb' : '#0e7490', color: npsScore === null ? '#9ca3af' : '#fff', border: 'none', borderRadius: 6, cursor: npsScore === null ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600 }}
-                >Submit</button>
-                <button
-                  onClick={() => { localStorage.setItem('fg_last_nps_shown', Date.now().toString()); setNpsVisible(false) }}
-                  style={{ padding: '8px 12px', background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', fontSize: 13 }}
-                >Skip</button>
-              </div>
-              {npsSubmitted && <div style={{ fontSize: 13, color: '#15803d', marginTop: 8 }}>Thank you — your feedback helps us improve FrankGrant.</div>}
-            </div>
-          )}
 
           {/* Deadline Banner */}
           {deadlineBanner.length > 0 && (
-            <div style={{ marginBottom: 12, padding: '10px 16px', background: '#fffbeb', border: '1px solid #fbbf24', borderRadius: 8, fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ marginBottom: 16, padding: '10px 16px', background: '#fffbeb', border: '1px solid #fbbf24', borderRadius: 8, fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
               <span>⚠️</span>
-              <span style={{ fontWeight: 600 }}>You have {deadlineBanner.length} grant deadline(s) approaching this week:</span>
+              <span style={{ fontWeight: 600 }}>Deadline this week:</span>
               <span style={{ color: '#b45309' }}>
                 {deadlineBanner.map((p, i) => (
                   <span key={p.id}>
@@ -318,8 +263,8 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
 
           {/* Pending Invitations Banner */}
           {pendingInvitations.length > 0 && (
-            <div style={{ marginBottom: 12, padding: '10px 16px', background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: 8, fontSize: 13 }}>
-              <div style={{ fontWeight: 600, color: '#7c3aed', marginBottom: 6 }}>👥 You have {pendingInvitations.length} pending collaboration invitation{pendingInvitations.length > 1 ? 's' : ''}:</div>
+            <div style={{ marginBottom: 16, padding: '10px 16px', background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: 8, fontSize: 13 }}>
+              <div style={{ fontWeight: 600, color: '#7c3aed', marginBottom: 6 }}>👥 {pendingInvitations.length} pending collaboration invitation{pendingInvitations.length > 1 ? 's' : ''}:</div>
               {pendingInvitations.map(inv => (
                 <div key={inv.id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6 }}>
                   <span style={{ flex: 1, color: '#4b5563' }}><strong>{inv.project_title || 'Untitled'}</strong> — invited as <strong>{inv.role}</strong></span>
@@ -330,7 +275,7 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
                         setPendingInvitations(prev => prev.filter(i => i.id !== inv.id))
                         const data = await api.getSharedProjects()
                         setSharedProjects(data.projects || [])
-                      } catch (e) { alert('Error accepting: ' + e.message) }
+                      } catch (e) { toast.error('Error accepting: ' + e.message) }
                     }}
                     style={{ padding: '4px 12px', background: '#7c3aed', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
                   >Accept</button>
@@ -339,56 +284,48 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
             </div>
           )}
 
-          {/* Stats bar */}
-          {!loading && projects.length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 20 }}>
-              {[
-                { label: 'Total Grants', value: stats.total, color: '#0e7490', accent: '#cffafe' },
-                { label: 'In Progress', value: stats.in_progress, color: '#2563eb', accent: '#dbeafe' },
-                { label: 'Submitted', value: stats.submitted, color: '#d97706', accent: '#fef3c7' },
-                { label: 'Awarded', value: `${stats.awarded_count}${stats.awarded_dollars > 0 ? ' · $' + (stats.awarded_dollars / 1000000).toFixed(1) + 'M' : ''}`, color: '#16a34a', accent: '#dcfce7' },
-              ].map(s => (
-                <div key={s.label} style={{ padding: '14px 16px', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, borderTop: `3px solid ${s.color}`, boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: s.color, lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: 11, color: '#6b7280', marginTop: 4, fontWeight: 500 }}>{s.label}</div>
-                </div>
-              ))}
-            </div>
-          )}
-
           {/* Toolbar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
-              {projects.length > 0 ? `${projects.length} grant${projects.length !== 1 ? 's' : ''}` : 'My Grants'}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {onNewGrant && (
-                <button onClick={onNewGrant} style={{ padding: '7px 16px', background: '#0e7490', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>New Grant</button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+              <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>My Grants</span>
+              {!loading && projects.length > 0 && (
+                <span style={{ fontSize: 12, color: '#94a3b8' }}>
+                  {stats.in_progress > 0 && `${stats.in_progress} in progress`}
+                  {stats.in_progress > 0 && stats.submitted > 0 && ' · '}
+                  {stats.submitted > 0 && `${stats.submitted} submitted`}
+                  {stats.awarded_count > 0 && ` · ${stats.awarded_count} awarded${stats.awarded_dollars > 0 ? ' ($' + (stats.awarded_dollars / 1e6).toFixed(1) + 'M)' : ''}`}
+                </span>
               )}
-              <button onClick={newProject} disabled={creating} style={{ padding: '7px 14px', background: '#fff', color: '#374151', border: '1px solid #e5e7eb', borderRadius: 8, cursor: 'pointer', fontSize: 13 }}>{creating ? 'Creating…' : 'Blank Grant'}</button>
             </div>
+            {onNewGrant && (
+              <button onClick={onNewGrant} style={{ padding: '8px 18px', background: '#0e7490', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 16, lineHeight: 1 }}>+</span> New Grant
+              </button>
+            )}
           </div>
 
           {loading ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {[1, 2, 3].map(i => <div key={i} style={{ height: 64, background: '#f1f5f9', borderRadius: 8, animation: 'pulse 1.5s infinite' }} />)}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {[1, 2, 3].map(i => <div key={i} style={{ height: 80, background: '#f1f5f9', borderRadius: 10 }} />)}
             </div>
           ) : projects.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '5rem 2rem', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12 }}>
-              <div style={{ width: 48, height: 48, borderRadius: 12, background: '#f0f9ff', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0e7490" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-              </div>
+              <div style={{ fontSize: 32, marginBottom: 16 }}>📄</div>
               <div style={{ fontSize: 17, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>No grants yet</div>
-              <div style={{ fontSize: 14, color: '#6b7280', marginBottom: 24, maxWidth: 320, margin: '0 auto 24px' }}>Start with the wizard for a guided setup, or create a blank grant to dive right in.</div>
+              <div style={{ fontSize: 14, color: '#6b7280', maxWidth: 340, margin: '0 auto 28px' }}>
+                The wizard walks you through mechanism, PI info, specific aims, and timeline — then generates a first draft for each section.
+              </div>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
                 {onNewGrant && (
-                  <button onClick={onNewGrant} style={{ padding: '10px 22px', background: '#0e7490', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>Start with Wizard</button>
+                  <button onClick={onNewGrant} style={{ padding: '11px 26px', background: '#0e7490', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>Start Grant Wizard</button>
                 )}
-                <button onClick={newProject} disabled={creating} style={{ padding: '10px 20px', background: '#fff', color: '#374151', border: '1px solid #e5e7eb', borderRadius: 8, cursor: 'pointer', fontSize: 14 }}>{creating ? 'Creating…' : 'Blank Grant'}</button>
+                <button onClick={newProject} disabled={creating} style={{ padding: '11px 20px', background: '#fff', color: '#374151', border: '1px solid #e5e7eb', borderRadius: 8, cursor: 'pointer', fontSize: 14 }}>
+                  {creating ? 'Creating…' : 'Blank document'}
+                </button>
               </div>
             </div>
           ) : (
-            <ListView
+            <GrantList
               projects={filteredProjects}
               allMechs={allMechs}
               statusFilter={statusFilter} setStatusFilter={setStatusFilter}
@@ -398,16 +335,17 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
               onOpen={openProject}
               onStatus={openStatusModal}
               onDelete={deleteProject}
+              totalCount={projects.length}
             />
           )}
 
           {/* Shared With Me */}
           {sharedProjects.length > 0 && (
             <div style={{ marginTop: 32 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-                Shared With Me <span style={{ fontSize: 12, fontWeight: 400, color: '#94a3b8' }}>({sharedProjects.length})</span>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#64748b', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Shared with me
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {sharedProjects.map(p => (
                   <div key={p.id} onClick={() => openProject(p.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: 8, cursor: 'pointer' }}>
                     <div style={{ flex: 1 }}>
@@ -418,6 +356,57 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* NPS — bottom of page, unobtrusive */}
+          {npsVisible && !npsSubmitted && (
+            <div style={{ marginTop: 40, padding: '16px 20px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>How likely are you to recommend PayLineHQ to a colleague?</div>
+                <button onClick={() => { localStorage.setItem('fg_last_nps_shown', Date.now().toString()); setNpsVisible(false) }} style={{ background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: '0 0 0 12px' }}>×</button>
+              </div>
+              <div style={{ display: 'flex', gap: 5, marginBottom: 8, flexWrap: 'wrap' }}>
+                {[0,1,2,3,4,5,6,7,8,9,10].map(n => {
+                  const selected = npsScore === n
+                  const color = n <= 6 ? '#dc2626' : n <= 8 ? '#d97706' : '#15803d'
+                  return (
+                    <button key={n} onClick={() => setNpsScore(n)} style={{ width: 34, height: 34, borderRadius: 6, border: `2px solid ${selected ? color : '#e5e7eb'}`, background: selected ? color : '#fff', color: selected ? '#fff' : '#374151', fontWeight: 600, fontSize: 13, cursor: 'pointer', transition: 'all 0.1s' }}>
+                      {n}
+                    </button>
+                  )
+                })}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#9ca3af', marginBottom: npsScore !== null ? 10 : 0 }}>
+                <span>Not likely</span><span>Extremely likely</span>
+              </div>
+              {npsScore !== null && (
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <input
+                    placeholder="What's the main reason? (optional)"
+                    value={npsComment}
+                    onChange={e => setNpsComment(e.target.value)}
+                    style={{ flex: 1, padding: '7px 10px', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 13, background: '#fff' }}
+                  />
+                  <button
+                    onClick={async () => {
+                      const token = await getToken().catch(() => null)
+                      if (token) {
+                        await fetch(`${API_BASE}/feedback`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                          body: JSON.stringify({ type: 'nps', nps_score: npsScore, message: npsComment, nps_week: new Date().toISOString().slice(0, 10) })
+                        }).catch(() => {})
+                      }
+                      localStorage.setItem('fg_last_nps_shown', Date.now().toString())
+                      setNpsSubmitted(true)
+                      setTimeout(() => setNpsVisible(false), 1500)
+                    }}
+                    style={{ padding: '7px 16px', background: '#0e7490', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}
+                  >Send</button>
+                </div>
+              )}
+              {npsSubmitted && <div style={{ fontSize: 13, color: '#15803d', marginTop: 8 }}>Thank you!</div>}
             </div>
           )}
         </div>
@@ -476,11 +465,138 @@ export default function Dashboard({ onOpenProject, onNewGrant, initialView = 'pr
   )
 }
 
-// ── List View ────────────────────────────────────────────────────────────────
+// ── Grant List (writing-focused dashboard view) ───────────────────────────────
+function GrantList({ projects, allMechs, statusFilter, setStatusFilter, mechFilter, setMechFilter, priorityFilter, setPriorityFilter, sortBy, setSortBy, onOpen, onStatus, onDelete, totalCount }) {
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const hasActiveFilters = statusFilter !== 'all' || mechFilter !== 'all' || priorityFilter !== 'all'
+
+  return (
+    <div>
+      {/* Filter bar — collapsed by default, expands on demand */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+        <button
+          onClick={() => setFiltersOpen(f => !f)}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', fontSize: 12, border: '1px solid #e5e7eb', borderRadius: 6, background: hasActiveFilters ? '#eff6ff' : '#fff', color: hasActiveFilters ? '#2563eb' : '#374151', cursor: 'pointer', fontWeight: hasActiveFilters ? 600 : 400 }}
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filter{hasActiveFilters ? ' ·' : ''}
+          {statusFilter !== 'all' && ` ${STATUS_CONFIG[statusFilter]?.label}`}
+        </button>
+        <select style={filterSelect} value={sortBy} onChange={e => setSortBy(e.target.value)}>
+          <option value="deadline">Deadline ↑</option>
+          <option value="status">Status</option>
+          <option value="mechanism">Mechanism</option>
+          <option value="updated">Last edited</option>
+        </select>
+        <span style={{ fontSize: 12, color: '#94a3b8', marginLeft: 'auto' }}>{projects.length}{projects.length !== totalCount ? ` of ${totalCount}` : ''} grant{totalCount !== 1 ? 's' : ''}</span>
+      </div>
+
+      {filtersOpen && (
+        <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', padding: '12px 14px', background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 8 }}>
+          <select style={filterSelect} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+            <option value="all">All statuses</option>
+            {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+          </select>
+          <select style={filterSelect} value={mechFilter} onChange={e => setMechFilter(e.target.value)}>
+            <option value="all">All mechanisms</option>
+            {allMechs.map(m => <option key={m} value={m}>{m}</option>)}
+          </select>
+          <select style={filterSelect} value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)}>
+            <option value="all">All priorities</option>
+            {Object.entries(PRIORITY_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+          </select>
+          {hasActiveFilters && (
+            <button onClick={() => { setStatusFilter('all'); setMechFilter('all'); setPriorityFilter('all') }} style={{ fontSize: 12, color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>Clear</button>
+          )}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {projects.map(p => {
+          const sc = STATUS_CONFIG[p.status] || STATUS_CONFIG.draft
+          const completion = p.completion_pct || 0
+          const days = p.next_deadline ? deadlineUrgency(p.next_deadline) : null
+          const urgentDeadline = days !== null && days >= 0 && days <= 7
+
+          return (
+            <div
+              key={p.id}
+              style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, overflow: 'hidden', transition: 'box-shadow 0.15s', cursor: 'pointer' }}
+              onClick={() => onOpen(p.id)}
+              onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.08)'}
+              onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}
+            >
+              <div style={{ padding: '14px 16px 12px' }}>
+                {/* Title row */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', lineHeight: 1.3, flex: 1 }}>
+                    {p.title || <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Untitled grant</span>}
+                  </div>
+                  <span
+                    onClick={e => { e.stopPropagation(); onStatus(p) }}
+                    title="Update status"
+                    style={{ fontSize: 11, padding: '3px 9px', borderRadius: 20, background: sc.bg, color: sc.color, fontWeight: 600, border: `1px solid ${sc.border}`, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}
+                  >
+                    {sc.label}
+                  </span>
+                </div>
+
+                {/* Meta row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  {p.mechanism && (
+                    <span style={{ fontSize: 12, fontWeight: 600, color: '#475569', background: '#f1f5f9', padding: '2px 8px', borderRadius: 5 }}>{p.mechanism}</span>
+                  )}
+                  {days !== null && (
+                    <span style={{ fontSize: 12, fontWeight: urgentDeadline ? 700 : 500, color: urgentDeadline ? '#dc2626' : days < 30 ? '#d97706' : '#64748b' }}>
+                      {days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d to deadline`}
+                    </span>
+                  )}
+                  {p.priority === 'high' && (
+                    <span style={{ fontSize: 11, fontWeight: 600, color: '#dc2626' }}>High priority</span>
+                  )}
+                  <span style={{ fontSize: 11, color: '#cbd5e1', marginLeft: 'auto' }}>
+                    {p.updated_at ? new Date(p.updated_at * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
+                  </span>
+                </div>
+
+                {/* Completion bar */}
+                {completion > 0 && (
+                  <div style={{ marginTop: 10 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8', marginBottom: 4 }}>
+                      <span>Sections complete</span>
+                      <span style={{ fontWeight: 600, color: completion >= 80 ? '#16a34a' : '#64748b' }}>{completion}%</span>
+                    </div>
+                    <div style={{ height: 4, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${completion}%`, background: completion >= 80 ? '#16a34a' : completion >= 40 ? '#0e7490' : '#94a3b8', borderRadius: 99, transition: 'width 0.3s' }} />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action footer */}
+              <div style={{ display: 'flex', borderTop: '1px solid #f1f5f9' }} onClick={e => e.stopPropagation()}>
+                <button onClick={() => onOpen(p.id)} style={{ flex: 1, padding: '9px 16px', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: '#0e7490', textAlign: 'left' }}>
+                  Open →
+                </button>
+                <button onClick={() => onStatus(p)} style={{ padding: '9px 14px', background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: '#64748b', borderLeft: '1px solid #f1f5f9' }}>
+                  Status
+                </button>
+                <button onClick={() => onDelete(p.id)} style={{ padding: '9px 14px', background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: '#ef4444', borderLeft: '1px solid #f1f5f9' }}>
+                  Delete
+                </button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ── List View (used in pipeline tab) ─────────────────────────────────────────
 function ListView({ projects, allMechs, statusFilter, setStatusFilter, mechFilter, setMechFilter, priorityFilter, setPriorityFilter, sortBy, setSortBy, onOpen, onStatus, onDelete }) {
   return (
     <div>
-      {/* Filters */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <select style={{ ...filterSelect }} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
           <option value="all">All Statuses</option>
@@ -502,11 +618,9 @@ function ListView({ projects, allMechs, statusFilter, setStatusFilter, mechFilte
         </select>
         <span style={{ fontSize: 12, color: '#888', marginLeft: 4 }}>{projects.length} grant{projects.length !== 1 ? 's' : ''}</span>
       </div>
-
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {projects.map(p => {
           const sc = STATUS_CONFIG[p.status] || STATUS_CONFIG.draft
-          const pc = PRIORITY_CONFIG[p.priority] || PRIORITY_CONFIG.medium
           const completion = p.completion_pct || 0
           return (
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 0, border: '1px solid #e5e7eb', borderLeft: `4px solid ${sc.color}`, borderRadius: 8, background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,0.04)', overflow: 'hidden' }}>

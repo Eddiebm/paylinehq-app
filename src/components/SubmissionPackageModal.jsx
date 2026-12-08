@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useUser } from '@clerk/clerk-react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 
 const ADMIN_EMAILS = ['eddieb@coareholdings.com', 'eddie@bannermanmenson.com']
 
@@ -15,6 +16,7 @@ const INCLUDED = [
 export default function SubmissionPackageModal({ projectId, cyclesRemaining, onClose, onActivated }) {
   const { user } = useUser()
   const api = useApi()
+  const { toast } = useToast()
   const [requesting, setRequesting] = useState(false)
   const [requested, setRequested] = useState(false)
 
@@ -31,7 +33,7 @@ export default function SubmissionPackageModal({ projectId, cyclesRemaining, onC
         body: JSON.stringify({ type: 'submission_package_trial_request', message: `Trial request from ${email} for project ${projectId}` }),
       })
       setRequested(true)
-    } catch (e) { alert('Failed to send request: ' + e.message) }
+    } catch (e) { toast.error('Failed to send request: ' + e.message) }
     setRequesting(false)
   }
 

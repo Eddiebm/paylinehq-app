@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useApi } from '../hooks/useApi'
+import { useToast } from '../hooks/useToast'
 import { BIOSKETCH_SYSTEM } from '../lib/personas'
 
 const MODEL = 'claude-sonnet-4-20250514'
 
 export default function BiosketchGenerator({ onBack }) {
   const api = useApi()
+  const { toast } = useToast()
   const [formData, setFormData] = useState({
     name: '',
     position: '',
@@ -84,7 +86,7 @@ Keep within 5-page limit.`
       const text = result.content[0].text
       setBiosketch(text)
     } catch (e) {
-      alert('Failed to generate biosketch: ' + e.message)
+      toast.error('Failed to generate biosketch: ' + e.message)
     }
     setGenerating(false)
   }

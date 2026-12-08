@@ -138,7 +138,7 @@ export default function AppShell({ activeView, setActiveView, activeProject, chi
         <div style={{ height: 52, background: SB, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 28, height: 28, borderRadius: 7, background: TEAL, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 12 }}>FG</div>
-            <span style={{ color: '#f1f5f9', fontWeight: 600, fontSize: 15 }}>FrankGrant</span>
+            <span style={{ color: '#f1f5f9', fontWeight: 600, fontSize: 15 }}>PayLineHQ</span>
           </div>
           {user && (
             <div style={{ width: 30, height: 30, borderRadius: '50%', background: TEAL, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 12 }}>{initials.toUpperCase()}</div>
@@ -214,7 +214,7 @@ export default function AppShell({ activeView, setActiveView, activeProject, chi
         {/* Logo */}
         <div style={{ height: 56, display: 'flex', alignItems: 'center', gap: 10, padding: collapsed ? '0' : '0 16px', justifyContent: collapsed ? 'center' : 'flex-start', flexShrink: 0, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <div style={{ width: 30, height: 30, borderRadius: 7, background: TEAL, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 12, letterSpacing: '-0.5px', flexShrink: 0 }}>FG</div>
-          {!collapsed && <span style={{ fontSize: 15, fontWeight: 700, color: '#f1f5f9', whiteSpace: 'nowrap', letterSpacing: '-0.3px' }}>FrankGrant</span>}
+          {!collapsed && <span style={{ fontSize: 15, fontWeight: 700, color: '#f1f5f9', whiteSpace: 'nowrap', letterSpacing: '-0.3px' }}>PayLineHQ</span>}
         </div>
 
         {/* Main nav */}
@@ -283,7 +283,7 @@ export default function AppShell({ activeView, setActiveView, activeProject, chi
         {activeView !== 'editor' && (
           <div style={{ height: 48, background: '#ffffff', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', flexShrink: 0 }}>
             <h1 style={{ fontSize: 15, fontWeight: 600, color: '#0f172a' }}>
-              {PAGE_TITLES[activeView] || 'FrankGrant'}
+              {PAGE_TITLES[activeView] || 'PayLineHQ'}
             </h1>
             {!user && (
               <SignInButton mode="modal">

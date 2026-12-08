@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuth } from '@clerk/clerk-react'
+import { useToast } from '../hooks/useToast'
 
 const API_BASE = import.meta.env.VITE_WORKER_URL || '/api'
 
@@ -51,6 +52,7 @@ const ELEVENLABS_VOICES = [
 
 export default function VoiceMode({ project, onSectionGenerated, onSectionUpdated, onClose }) {
   const { getToken } = useAuth()
+  const { toast } = useToast()
 
   const [voiceEnabled, setVoiceEnabled] = useState(null) // null=loading, true/false
   const [isListening, setIsListening] = useState(false)
@@ -508,7 +510,7 @@ export default function VoiceMode({ project, onSectionGenerated, onSectionUpdate
   function startListening() {
     if (typeof window === 'undefined') return
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SR) { alert('Speech recognition not supported. Try Chrome or Edge.'); return }
+    if (!SR) { toast.info('Speech recognition not supported. Try Chrome or Edge.'); return }
 
     const recognition = new SR()
     recognitionRef.current = recognition
