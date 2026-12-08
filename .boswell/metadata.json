@@ -1,0 +1,27 @@
+{
+  "repo": "paylinehq-app",
+  "run_at": "2026-05-23 08:18",
+  "stack": [
+    "Anthropic",
+    "Cloudflare Pages",
+    "Hono",
+    "React",
+    "Stripe"
+  ],
+  "env_vars_found": [
+    "VITE_CLERK_PUBLISHABLE_KEY",
+    "VITE_WORKER_URL"
+  ],
+  "secret_warnings_count": 1,
+  "leak_findings": [
+    {
+      "severity": "CRITICAL",
+      "category": "tracked-env-file",
+      "description": ".env.example is in .gitignore but still tracked by git (was force-added)",
+      "location": ".env.example",
+      "fix": "git rm --cached .env.example && git commit -m 'untrack .env.example'"
+    }
+  ],
+  "files_scanned": 72,
+  "cost_usd": 0.2604
+}
